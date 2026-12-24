@@ -15,6 +15,7 @@
                 <tr>
                     <th>Name</th>
                     <th>Email</th>
+                    <th>Role</th>
                     <th>Created At</th>
                     <th class="text-end">Action</th>
                 </tr>
@@ -24,6 +25,7 @@
                     <tr>
                         <td>{{ $user->name }}</td>
                         <td>{{ $user->email }}</td>
+                        <td>{{ $user->roles->pluck('name')->implode(', ') ?: 'No Role' }}</td>
                         <td>{{ $user->created_at->format('d M Y') }}</td>
                         <td class="text-end">
                             <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this staff user?');">
@@ -35,7 +37,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="text-center py-4 text-muted">No staff users found.</td>
+                        <td colspan="5" class="text-center py-4 text-muted">No staff users found.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -65,6 +67,20 @@
                     <div class="mb-3">
                         <label class="form-label">Password</label>
                         <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Role</label>
+                        <select name="role" class="form-select @error('role') is-invalid @enderror" required>
+                            <option value="">Select Role</option>
+                            @foreach($roles as $role)
+                                <option value="{{ $role->name }}" {{ old('role') === $role->name ? 'selected' : '' }}>
+                                    {{ $role->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('role')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
                 <div class="modal-footer">

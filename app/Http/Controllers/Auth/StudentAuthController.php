@@ -57,19 +57,17 @@ class StudentAuthController extends Controller
             \Log::error("Email sending failed: " . $e->getMessage());
         }
 
-        // 2. SEND SMS (Example template for SMS Gateway like Fast2SMS / MSG91)
+        // 2. SEND SMS APIs Function calling
         try {
             if ($student->phone) {
                 // Get student's first name safely
                 $firstName = explode(' ', trim($student->name))[0] ?? 'Student';
                 
                 // Formulate SMS message text as requested
-                //$smsMsg = 'Hello ' . ucfirst($firstName) . ', ' . $otpCode . ' is your One Time Password(OTP). This OTP is valid till 10 Minutes - CGC University, Mohali';
-
                 $smsMsg = "Hello " . ucfirst($firstName) . "\n" . 
                           $otpCode . " is your One Time Password(OTP). This OTP is valid till 10 Minutes - CGC University, Mohali";
                 
-                $this->sendSmsApi($student->phone, $smsMsg);
+                $this->sendCpaasaiSms($student->phone, $smsMsg);
             }
         } catch (\Exception $e) {
             \Log::error("SMS sending failed: " . $e->getMessage());
@@ -78,26 +76,59 @@ class StudentAuthController extends Controller
         return redirect()->route('student.verify.form', ['identifier' => $student->roll_no])
             ->with('success', 'OTP has been sent to your registered Email & Phone!');
     }
-
-    // Helper function for sending SMS via API
-    /* private function sendSmsApi($phone, $otp)
+    private function sendCpaasaiSms($phone, $message)
     {
-        // Example: Fast2SMS or Custom SMS Gateway API integration
-        // Aap yahan apne SMS provider ki API URL aur API key daal sakte hain
-        
-        Http::post('https://www.fast2sms.com/dev/bulkV2', [
-            'authorization' => 'YOUR_SMS_API_KEY',
-            'route' => 'q',
-            'message' => "Your Convocation Portal OTP is {$otp}",
-            'language' => 'english',
-            'flash' => 0,
-            'numbers' => $phone,
-        ]);
-        
+        $apiUrl = env('SMS_API_URL', 'https://api.cpaasai.io/api/v1/send/sms');
+        $apiToken = env('SMS_API_TOKEN', '');
+        $senderId = env('SMS_SENDER_ID', 'CGCUNI');
+        $dltTemplateId = env('SMS_DLT_TEMPLATE_ID', '');
+        $peId = env('SMS_PE_ID', '');
+        $route = env('SMS_ROUTE', 'testtran');
+        $campaignName = env('SMS_CAMPAIGN_NAME', '');
 
-        // Filhal testing ke liye log mein record kar rahe hain
-        \Log::info("SMS sent to {$phone} with OTP: {$otp}");
-    } */
+        $payload = json_encode([
+            'to' => (string) $phone,
+            'sender_id' => $senderId,
+            'message' => $message,
+            'dlt_template_id' => $dltTemplateId,
+            'peid' => $peId,
+            'type' => 'transactional',
+            'route' => $route,
+            'unicode' => false,
+            'flash' => false,
+            'campaign_name' => $campaignName,
+        ]);
+
+        $curl = curl_init();
+
+        curl_setopt_array($curl, [
+            CURLOPT_URL => $apiUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $apiToken,
+                'Content-Type: application/json',
+            ],
+        ]);
+
+        $response = curl_exec($curl);
+        $curlError = curl_error($curl);
+        curl_close($curl);
+
+        if ($curlError) {
+            \Log::error("SMS cURL Error for {$phone}: " . $curlError);
+        } else {
+            \Log::info("SMS API Response for {$phone}: " . $response);
+        }
+
+        return $response;
+    }
     private function sendSmsApi($phone, $message)
     {
         // 👉 .env file se values fetch kar rahe hain
@@ -247,7 +278,7 @@ class StudentAuthController extends Controller
         // 2. SEND SMS to new phone
         try {
             $smsMsg = 'Hello ' . ucfirst($firstName) . ', ' . $otpCode . ' is your One Time Password(OTP). This OTP is valid till 24 hours - Chandigarh Group of Colleges - Jhanjeri, Mohali';
-            $this->sendSmsApi($student->phone, $smsMsg);
+            $this->sendCpaasaiSms($student->phone, $smsMsg);
         } catch (\Exception $e) {
             \Log::error("SMS sending failed: " . $e->getMessage());
         }

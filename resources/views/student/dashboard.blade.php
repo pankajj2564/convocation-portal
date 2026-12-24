@@ -64,19 +64,74 @@
         <!-- Registration & Payment Section -->
         <div class="col-md-5">
             <div class="card shadow border-0">
-                <div class="card-header bg-success text-white py-3">
+                <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="fas fa-receipt me-2"></i> Convocation Registration</h5>
+                    @php
+                        $status = $student->payment_status ?? ($student->is_registered ? 'paid' : 'pending');
+                        $badgeClass = match ($status) {
+                            'paid' => 'bg-light text-success',
+                            'failed' => 'bg-danger text-white',
+                            default => 'bg-warning text-dark',
+                        };
+                    @endphp
+                    <span class="badge {{ $badgeClass }} text-uppercase px-3 py-2">
+                        {{ $status }}
+                    </span>
                 </div>
+
                 <div class="card-body text-center p-4">
-                    @if($student->is_registered)
+                    @php
+                        $convocationFee = 1000;
+                        $overdueAmount = (float) ($student->overdue ?? 0);
+                        $totalAmount = round($convocationFee + $overdueAmount, 2);
+                        $formattedTotal = rtrim(rtrim(number_format($totalAmount, 2, '.', ''), '0'), '.');
+                        $formattedOverdue = rtrim(rtrim(number_format($overdueAmount, 2, '.', ''), '0'), '.');
+                    @endphp
+
+                    @if($student->isPaid())
                         <div class="alert alert-success mb-0 py-4">
-                            <h4 class="text-success"><i class="fas fa-check-circle fa-2x mb-2"></i><br>Registered Successfully!</h4>
-                            <p class="mb-0 text-secondary">You have completed your ₹1000 payment for the Convocation.</p>
+                            <h4 class="text-success">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                                Registered Successfully!
+                            </h4>
+                            <p class="mb-1 text-secondary">
+                                Payment Status: <strong class="text-success text-uppercase">Paid</strong>
+                            </p>
+                            @if(optional($student->payment)->amount)
+                                <p class="mb-0 text-secondary">
+                                    Amount Paid: <strong>₹{{ rtrim(rtrim(number_format((float) $student->payment->amount, 2, '.', ''), '0'), '.') }}</strong>
+                                </p>
+                            @endif
                         </div>
                     @elseif($student->profile_completed)
-                        <p class="text-muted mb-4">Your profile is complete. Click below to pay the registration fee of <strong>₹1000</strong> via PayU.</p>
+                        <p class="text-muted mb-2">
+                            Payment Status:
+                            <strong class="{{ $status === 'failed' ? 'text-danger' : 'text-warning' }} text-uppercase">
+                                {{ $status }}
+                            </strong>
+                        </p>
+
+                        <div class="border rounded p-3 mb-4 text-start bg-light">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Convocation Registration Fee:</span>
+                                <strong>₹{{ $convocationFee }}</strong>
+                            </div>
+                            @if($overdueAmount > 0)
+                                <div class="d-flex justify-content-between mb-1 text-danger">
+                                    <span>Previous Overdue:</span>
+                                    <strong>+ ₹{{ $formattedOverdue }}</strong>
+                                </div>
+                            @endif
+                            <hr class="my-2">
+                            <div class="d-flex justify-content-between fs-5">
+                                <span><strong>Total Payable:</strong></span>
+                                <strong class="text-success">₹{{ $formattedTotal }}</strong>
+                            </div>
+                        </div>
+
                         <a href="{{ route('student.pay') }}" class="btn btn-success btn-lg w-100 py-3 shadow-sm">
-                            <i class="fas fa-rupee-sign me-1"></i> Pay ₹1000 & Register
+                            <i class="fas fa-rupee-sign me-1"></i>
+                            {{ $status === 'failed' ? 'Retry Payment ₹' . $formattedTotal : 'Pay ₹' . $formattedTotal . ' & Register' }}
                         </a>
                     @else
                         <div class="alert alert-warning mb-0 py-4">

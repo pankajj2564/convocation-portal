@@ -25,6 +25,9 @@ Route::get('/clear-cache-all', function (Illuminate\Http\Request $request) {
 Route::get('/', function () {
     return view('welcome');
 });
+Route::get('/help-desk', function () {
+    return view('helpdesk');
+});
 
 Route::get('/signup/login', [StudentAuthController::class, 'showLoginForm'])->name('student.login');
 Route::post('/student/send-otp', [StudentAuthController::class, 'sendOtp'])->name('student.send.otp');
@@ -60,6 +63,10 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     // Student CRUD (Admin Only restricted inside controller)
     Route::post('/students', [DashboardController::class, 'storeStudent'])->name('students.store');
     Route::delete('/students/{id}', [DashboardController::class, 'destroyStudent'])->name('students.destroy');
+
+    // Payment Status Update (Accounts Role - ya Admin agar allow karna ho)
+    Route::post('/students/{student}/payment-status', [DashboardController::class, 'updatePaymentStatus'])
+        ->name('students.payment-status.update');
 
     // Staff Users Management (Admin Only)
     Route::get('/users', [DashboardController::class, 'manageUsers'])->name('users.index');

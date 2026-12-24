@@ -14,14 +14,14 @@
                 <p>Chandigarh Group of Colleges (Now Known as CGC University, Mohali) - 140307 (Punjab)</p>
                 <div class="phone_footer">
                     <small>For any concerns, Call us at</small>
-                    <a href="tel:+917087108849">7087108849</a>
+                    <a href="tel:+917341103762">7341103762</a>
                 </div>
                 <div class="footer_social d-flex align-items-center">
-                    <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/CollegesJhanjeri" aria-label="Facebook"><img src="{{ asset('images/facebook.svg') }}" alt="Facebook"></a>
-                    <a target="_blank" rel="noopener noreferrer" href="https://x.com/cgcjhanjeri" aria-label="X"><img src="{{ asset('images/twitter.svg') }}" alt="X (Twitter)"></a>
-                    <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/school/cgc-jhanjeri" aria-label="LinkedIn"><img src="{{ asset('images/linkedin.svg') }}" alt="LinkedIn"></a>
-                    <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/cgcjhanjeri/" aria-label="Instagram"><img src="{{ asset('images/instagram.svg') }}" alt="Instagram"></a>
-                    <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/user/cgcjhanjeri" aria-label="YouTube"><img src="{{ asset('images/youtube.svg') }}" alt="YouTube"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/cgcuniversitymohali" aria-label="Facebook"><img src="{{ asset('images/facebook.svg') }}" alt="Facebook"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://x.com/cgcuniversity" aria-label="X"><img src="{{ asset('images/twitter.svg') }}" alt="X (Twitter)"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/company/cgcuniversitymohali/" aria-label="LinkedIn"><img src="{{ asset('images/linkedin.svg') }}" alt="LinkedIn"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/cgcuniversitymohali" aria-label="Instagram"><img src="{{ asset('images/instagram.svg') }}" alt="Instagram"></a>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@cgcuniversitymohali" aria-label="YouTube"><img src="{{ asset('images/youtube.svg') }}" alt="YouTube"></a>
                 </div>
             </div>
         </div>

@@ -9,41 +9,47 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class StudentsImport implements ToCollection, WithHeadingRow
 {
+    public int $createdCount = 0;
+    public int $updatedCount = 0;
+    public int $skippedCount = 0;
+
     public function collection(Collection $rows)
     {
         foreach ($rows as $row) {
-            if (empty($row['roll_no']) && empty($row['email']) && empty($row['phone'])) {
+            $rollNo      = trim((string) ($row['roll_no'] ?? ''));
+            $email       = trim((string) ($row['email'] ?? ''));
+            $phone       = trim((string) ($row['phone'] ?? ''));
+            $name        = isset($row['name']) ? trim((string) $row['name']) : null;
+            $degree      = isset($row['degree']) ? trim((string) $row['degree']) : null;
+            $branch      = isset($row['branch']) ? trim((string) $row['branch']) : null;
+            $passingYear = $row['passing_year'] ?? $row['passingyear'] ?? null;
+
+            if ($rollNo === '' && $email === '') {
+                $this->skippedCount++;
                 continue;
             }
 
-            // Check karein ki Roll No, Email ya Phone mein se koi bhi match hota hai kya
-            $student = Student::where('roll_no', $row['roll_no'] ?? null)
-                ->orWhere('email', $row['email'] ?? null)
-                ->orWhere('phone', $row['phone'] ?? null)
+            $student = Student::query()
+                ->when($rollNo !== '', fn ($q) => $q->where('roll_no', $rollNo))
+                ->when($rollNo === '' && $email !== '', fn ($q) => $q->where('email', $email))
                 ->first();
 
+            $payload = [
+                'roll_no'      => $rollNo !== '' ? $rollNo : $student?->roll_no,
+                'name'         => $name !== '' ? $name : $student?->name,
+                'email'        => $email !== '' ? $email : $student?->email,
+                'phone'        => $phone !== '' ? $phone : $student?->phone,
+                'degree'       => $degree !== '' ? $degree : $student?->degree,
+                'branch'       => $branch !== '' ? $branch : $student?->branch,
+                'passing_year' => $passingYear ?? $student?->passing_year,
+            ];
+
             if ($student) {
-                // Agar student mil gaya toh details update kar do
-                $student->update([
-                    'roll_no'      => $row['roll_no'] ?? $student->roll_no,
-                    'name'         => $row['name'] ?? $student->name,
-                    'email'        => $row['email'] ?? $student->email,
-                    'phone'        => $row['phone'] ?? $student->phone,
-                    'degree'       => $row['degree'] ?? $student->degree,
-                    'branch'       => $row['branch'] ?? $student->branch,
-                    'passing_year' => $row['passing_year'] ?? $row['passingyear'] ?? $student->passing_year,
-                ]);
+                $student->update($payload);
+                $this->updatedCount++;
             } else {
-                // Agar naya student hai toh insert kar do
-                Student::create([
-                    'roll_no'      => $row['roll_no'],
-                    'name'         => $row['name'] ?? null,
-                    'email'        => $row['email'] ?? null,
-                    'phone'        => $row['phone'] ?? null,
-                    'degree'       => $row['degree'] ?? null,
-                    'branch'       => $row['branch'] ?? null,
-                    'passing_year' => $row['passing_year'] ?? $row['passingyear'] ?? null,
-                ]);
+                Student::create($payload);
+                $this->createdCount++;
             }
         }
     }

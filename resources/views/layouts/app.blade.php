@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow" />
     <title>@yield('title', 'Convocation Ceremony 2026 - CGC Jhaneri')</title>
     <meta name="description" content="Seventh Convocation Ceremony 2026 at CGC University, Mohali.">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}">
@@ -31,7 +32,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
 @stack('scripts')
 <script src="{{ asset('js/script.js') }}"></script>
-<script src="{{ asset('js/confli.js') }}"></script>
+<?php /* <script src="{{ asset('js/confli.js') }}"></script> */ ?>
 <script src="{{ asset('js/aos.js') }}"></script>
 <script>
 $(function () {

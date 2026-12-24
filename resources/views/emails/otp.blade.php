@@ -14,9 +14,9 @@
 
         <!-- Main Body Content -->
         <div style="padding: 30px 20px;">
-            <h2 style="color: #0d6efd; margin-top: 0;">CGC Jhanjeri Convocation 2026</h2>
+            <h2 style="color: #0d6efd; margin-top: 0;">CGC Jhanjeri Convocation 2027</h2>
             <p>Hello <strong>{{ $name }}</strong>,</p>
-            <p>Your One-Time Password (OTP) to login to the CGC Jhanjeri, Convocation 2026 is:</p>
+            <p>Your One-Time Password (OTP) to login to the CGC Jhanjeri, Convocation 2027 is:</p>
             
             <div style="background: #e9ecef; padding: 15px; text-align: center; font-size: 24px; font-weight: bold; letter-spacing: 5px; color: #333; border-radius: 5px; margin: 20px 0;">
                 {{ $otp }}

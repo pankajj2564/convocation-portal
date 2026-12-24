@@ -11,6 +11,8 @@
             <thead class="table-light">
                 <tr>
                     <th>Transaction ID</th>
+                    <th>PayU ID</th>
+                    <th>Reference ID</th>
                     <th>Student Name</th>
                     <th>Roll No</th>
                     <th>Amount</th>
@@ -22,6 +24,8 @@
                 @forelse($payments as $payment)
                     <tr>
                         <td>{{ $payment->transaction_id }}</td>
+                        <td>{{ $payment->gateway_reference_id }}</td>
+                        <td>{{ $payment->bank_ref_num }}</td>
                         <td>{{ $payment->student->name ?? 'N/A' }}</td>
                         <td>{{ $payment->student->roll_no ?? 'N/A' }}</td>
                         <td>₹{{ $payment->amount }}</td>
@@ -36,7 +40,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">No transactions recorded yet.</td>
+                        <td colspan="8" class="text-center py-4 text-muted">No transactions recorded yet.</td>
                     </tr>
                 @endforelse
             </tbody>

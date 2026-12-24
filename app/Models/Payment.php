@@ -13,7 +13,14 @@ class Payment extends Model
         'transaction_id',
         'amount',
         'status',
+        'gateway_reference_id',
+        'bank_ref_num',    
         'gateway_response',
+    ];
+
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'gateway_response' => 'array',
     ];
 
     // Payment kis student ki hai, usko link karne ke liye relation
